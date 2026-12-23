@@ -1,5 +1,6 @@
 import { createApi } from './api.js?v=3';
 import { $, h, btn } from './dom.js';
+import { tiers, currentTier } from './price.js';
 
 // 老師照片：新老師要放照片時，把檔案放進 docs/teachers/ 並在這裡加一行
 const PHOTOS = { 阿中: 'azhong', 浚瑋: 'weiwei', 吉米: 'jimmy', 升Re: 're', 米勒: 'miller', Echo: 'echo' };
@@ -30,13 +31,24 @@ function row(course, data) {
       PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
       h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
         h('p', { textContent: bio ?? '' }))),
-    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['費用', course.price], ['截止', course.deadline.slice(5).replace('-', '/')]]
+    price(course, n),
+    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['截止', course.deadline.slice(5).replace('-', '/')]]
       .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
     n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
     h('div', { className: 'actions' },
       btn(closed ? '已截止' : full ? '額滿了' : '我要報名', () => open(dlg, course, '報名'), { className: 'primary', disabled: full || closed }),
       n > 0 && btn('取消報名', () => open(cancelDlg, course, '取消報名'), { className: 'link' })),
   );
+}
+
+// 每人費用依開班人數分級，目前適用的那一級放大顯示
+function price(course, n) {
+  const now = currentTier(course.price, n);
+  if (!now) return h('p', { textContent: course.price });
+  const others = tiers(course.price).filter((t) => t !== now && t.people !== now.people);
+  return h('div', { className: 'price' },
+    h('span', { textContent: '每人' }), h('strong', { textContent: `NT$${now.amount}` }),
+    h('span', { className: 'mute', textContent: [`${now.people} 人時`, ...others.map((t) => `${t.people} 人時 NT$${t.amount}`)].join('；') }));
 }
 
 async function render() {

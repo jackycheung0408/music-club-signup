@@ -18,6 +18,7 @@ h2{font-size:1.15rem;margin:24px 0 8px}
 .teacher img{width:96px;height:96px;flex:none;border-radius:10px;object-fit:cover}
 .teacher strong{font-size:1.1rem;margin-right:8px}
 .teacher p{font-size:.875rem;color:var(--mute);margin-top:4px}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.price strong{font-size:1.6rem}
 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:.9rem}
 dt{color:var(--mute)}dd{margin:0}
 .mute,.hint{color:var(--mute);font-size:.85rem}

@@ -1,5 +1,6 @@
 import { createApi } from './api.js?v=3';
 import { $, h, btn } from './dom.js';
+import { currentTier } from './price.js';
 
 const app = $('#app'), login = $('#login'), dlg = $('#dlg'), form = $('#form');
 let api, pw; // 密碼只留在這個分頁的記憶體，重新整理就要再輸入
@@ -30,7 +31,7 @@ async function render() {
     ...data.courses.flatMap((c) => {
       const mine = regs.filter((r) => r.course_id === c.id);
       return [
-        h('h2', {}, `${c.quarter} ${c.name}（${mine.length}/${c.max_people}，已繳 ${mine.filter((r) => r.paid).length}） `,
+        h('h2', {}, `${c.quarter} ${c.name}（${mine.length}/${c.max_people}，已繳 ${mine.filter((r) => r.paid).length}，每人應繳 NT$${currentTier(c.price, mine.length)?.amount ?? '—'}） `,
           btn('編輯', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio), { className: 'link' })),
         mine.length === 0 ? h('div', { className: 'mute', textContent: '還沒有人報名' }) : h('div', { className: 'scroll' }, h('table', {},
           h('tr', {}, cols.map((t) => h('th', { textContent: t }))),
