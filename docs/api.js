@@ -48,5 +48,5 @@ function demoApi() {
 export async function createApi() {
   if (url && anonKey) return supabaseApi();
   if (local) return demoApi();
-  throw new Error('網站尚未設定資料庫（site/config.js）');
+  throw new Error('網站尚未設定資料庫（docs/config.js）');
 }
