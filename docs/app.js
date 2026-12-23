@@ -27,8 +27,8 @@ function row(course, data) {
   const [group, nick] = course.teacher.includes(' - ') ? course.teacher.split(' - ') : ['', course.teacher];
   return h('article', { className: 'course' },
     h('div', { className: 'head' }, h('h3', { textContent: course.name }),
-      h('span', { className: 'status', textContent: `${status}　${n} / ${max} 人` })),
-    h('p', { textContent: course.description }),
+      h('span', { className: !closed && n >= course.min_people ? 'status go' : 'status', textContent: `${status} · ${n} / ${max} 人` })),
+    h('p', { className: 'desc', textContent: course.description }),
     h('section', { className: 'teacher' },
       PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
       h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),

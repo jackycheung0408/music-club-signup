@@ -10,17 +10,20 @@ h2{font-size:1.15rem;margin:24px 0 8px}
 .intro{max-width:1080px;margin:auto;padding:20px 20px 0;font-size:1.05rem}
 .pay td:nth-child(2){white-space:normal;font-variant-numeric:tabular-nums}.pay td:last-child{text-align:right}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
-.course{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.course{display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .course p{margin:0}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .head h3{margin:0;font-size:1.4rem}
-.status{font-size:.85rem;font-weight:600;white-space:nowrap}
+.status{font-size:.8rem;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:2px 12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.status.go{background:var(--on);border-color:var(--on);color:var(--on-fg);font-weight:600}
+.desc{color:var(--mute);margin-top:-8px!important}
 .teacher{display:flex;gap:14px;align-items:flex-start}
 .teacher img{width:96px;height:96px;flex:none;border-radius:10px;object-fit:cover}
 .teacher strong{font-size:1.1rem;margin-right:8px}
 .teacher p{font-size:.875rem;color:var(--mute);margin-top:4px}
-.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.price strong{font-size:1.6rem}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:.9rem}
+.price{display:flex;align-items:baseline;column-gap:6px;flex-wrap:wrap}.price strong{font-size:1.75rem;line-height:1.3;font-variant-numeric:tabular-nums}.price .mute{flex-basis:100%}
+.course .price{border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:.9rem;font-variant-numeric:tabular-nums}
 dt{color:var(--mute)}dd{margin:0}
 .copy{min-height:28px;padding:1px 10px;margin:2px 0;font-size:.8rem}
 .mute,.hint{color:var(--mute);font-size:.85rem}
@@ -32,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit;background:var(--card);b
 button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
 .primary{background:var(--on);border-color:var(--on);color:var(--on-fg);font-weight:600}
 .link{border:0;background:none;padding:0;min-height:0;text-decoration:underline;color:var(--mute);font-size:.85rem}
-.actions{display:flex;align-items:center;gap:16px;margin-top:auto}.actions .primary{flex:1;min-height:44px}
+.actions{display:flex;align-items:center;gap:16px}.actions .primary{flex:1;min-height:44px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(440px,94vw);padding:22px}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog h2{margin:0}
