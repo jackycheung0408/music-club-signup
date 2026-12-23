@@ -2,8 +2,8 @@
 @media(prefers-color-scheme:dark){:root{--bg:#121214;--card:#1b1b1e;--fg:#ededf0;--mute:#9d9da6;--line:#303035;--on:#ededf0;--on-fg:#121214;--err:#ff8a8a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"PingFang TC",sans-serif}
-header{background:#151515;text-align:center;padding:8px}
-header img{display:block;margin:auto;width:min(440px,100%);height:auto}
+header{background:#151515}
+header img{display:block;width:100%;height:clamp(180px,42vw,380px);object-fit:cover}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main{max-width:1080px;margin:auto;padding:16px 20px 48px}
 h2{font-size:1.15rem;margin:24px 0 8px}
