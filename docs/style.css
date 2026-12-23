@@ -14,7 +14,8 @@ h2{font-size:1.15rem;margin:24px 0 8px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .head h3{margin:0;font-size:1.4rem}
 .status{font-size:.85rem;font-weight:600;white-space:nowrap}
-.teacher{border-left:3px solid var(--on);padding-left:14px}
+.teacher{display:flex;gap:14px;align-items:flex-start}
+.teacher img{width:96px;height:96px;flex:none;border-radius:10px;object-fit:cover}
 .teacher strong{font-size:1.1rem;margin-right:8px}
 .teacher p{font-size:.875rem;color:var(--mute);margin-top:4px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:.9rem}

@@ -1,6 +1,8 @@
 import { createApi } from './api.js?v=3';
 import { $, h, btn } from './dom.js';
 
+// 老師照片：新老師要放照片時，把檔案放進 docs/teachers/ 並在這裡加一行
+const PHOTOS = { 阿中: 'azhong', 浚瑋: 'weiwei', 吉米: 'jimmy', 升Re: 're', 米勒: 'miller', Echo: 'echo' };
 const app = $('#app'), dlg = $('#dlg'), form = $('#form'), cancelDlg = $('#cancelDlg'), cancelForm = $('#cancelForm');
 let api, courseId;
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
@@ -25,8 +27,9 @@ function row(course, data) {
       h('span', { className: 'status', textContent: `${status}　${n} / ${max} 人` })),
     h('p', { textContent: course.description }),
     h('section', { className: 'teacher' },
-      h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group })),
-      h('p', { textContent: bio ?? '' })),
+      PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg`, alt: `${nick} 老師`, loading: 'lazy' }),
+      h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
+        h('p', { textContent: bio ?? '' }))),
     h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['費用', course.price], ['截止', course.deadline.slice(5).replace('-', '/')]]
       .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
     n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
