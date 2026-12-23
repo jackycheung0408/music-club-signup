@@ -8,18 +8,19 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>樂研社社課報名</h1><div id="user"></div></header>
+<header><h1>樂研社社課報名</h1></header>
 <main id="app">載入中…</main>
 <dialog id="dlg">
   <form id="form">
     <h2 id="dlgTitle"></h2>
+    <label>Email<input name="email" type="email" required></label>
     <label>單位<input name="unit" required placeholder="UPD／畢業生"></label>
     <label>工號<input name="emp_no" placeholder="NY0000"></label>
     <label>中文姓名<input name="name_zh"></label>
     <label>英文姓名<input name="name_en" required></label>
     <label>繳費方式<select name="pay_method"><option>銀行轉帳</option><option>LINE Pay</option><option>現金</option></select></label>
     <label>銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="轉帳才需要"></label>
-    <p class="hint">報名後，所有社員都看得到以上欄位。</p>
+    <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。要取消報名請聯絡幹部。</p>
     <p class="error" id="formError"></p>
     <menu><button type="button" id="close">取消</button><button class="primary">送出報名</button></menu>
   </form>

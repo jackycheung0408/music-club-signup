@@ -1,6 +1,6 @@
 # 樂研社社課報名
 
-社員用 Google 登入後可瀏覽課程、報名、查看報名名單。前端在 `docs/`（無需 build），資料在 Supabase。
+免登入即可瀏覽課程和報名；公開名單只顯示單位與英文名。幹部在 Supabase Table Editor 取消報名、勾已繳費。建好資料庫後再執行 `supabase/002-no-login.sql`（下方 Google 登入步驟已不需要）。前端在 `docs/`（無需 build），資料在 Supabase。
 
 ## 上線步驟
 

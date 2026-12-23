@@ -4,48 +4,31 @@ import assert from 'node:assert/strict';
 
 const db = new PGlite();
 const sql = (f) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8');
-// Supabase 的 auth.* 在這裡用假的代替
-await db.exec(`create role authenticated; create schema auth;
-  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('t.jwt', true), ''), '{}')::jsonb $$;
-  create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
-  grant usage on schema auth, public to authenticated;`);
-await db.exec(sql('schema.sql'));
-await db.exec(sql('courses.sql'));
-await db.exec(sql('private.example.sql'));
-await db.exec(`update courses set max_people = 2 where id = 1; set role authenticated;`);
+// Supabase 的角色、auth.* 和「新資料表自動授權」在這裡模擬
+await db.exec(`create role anon; create role authenticated; create schema auth;
+  create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+  create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+  grant usage on schema auth, public to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;`);
+for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql']) await db.exec(sql(f));
+await db.exec('update courses set max_people = 2 where id = 1; set role anon;');
 
-let n = 0;
-const as = (email, provider = 'google') => db.query(`select set_config('t.jwt', $1, false)`,
-  [JSON.stringify({ sub: `00000000-0000-0000-0000-${String(++n).padStart(12, '0')}`, email, app_metadata: { provider } })]);
-const signup = (course = 1) => db.query(
-  `insert into registrations (course_id,user_id,email,unit,name_en,pay_method,paid) values ($1,gen_random_uuid(),'fake','U','N','現金',true)`, [course]);
-const count = async (t) => (await db.query(`select * from ${t}`)).rows.length;
+const signup = (name, email = `${name}@x.tw`) => db.query(
+  `insert into registrations (course_id,email,unit,emp_no,name_en,pay_method,bank_tail) values (1,$2,'U','NY1',$1,'現金','123')`, [name, email]);
+const rows = async (t) => (await db.query(`select * from ${t}`)).rows;
 
-await as('evil@gmail.com');
-assert.equal(await count('courses'), 0);
-await assert.rejects(signup(), /row-level security/);
-await as('fake@91app.com', 'email');
-assert.equal(await count('courses'), 0, 'email provider blocked');
-
-await as('a@91app.com');
-assert.equal(await count('courses'), 8);
-await signup();
-const [row] = (await db.query('select * from registrations')).rows;
-assert.equal(row.email, 'a@91app.com');
-assert.equal(row.paid, false, 'cannot self-mark paid');
-await db.query('update registrations set paid = true');
-assert.equal((await db.query('select paid from registrations')).rows[0].paid, false);
-await assert.rejects(count('admins'), /permission denied/);
-
-await as('alumni@gmail.com');
-await db.query('delete from registrations');
-assert.equal(await count('registrations'), 1, 'cannot cancel others');
-await signup();
-await as('c@91app.com');
-await assert.rejects(signup(), /名額已滿/);
-
-await as('you@91app.com');
-await db.query('update registrations set paid = true');
-await db.query('delete from registrations');
-assert.equal(await count('registrations'), 0);
+assert.equal((await rows('courses')).length, 8);
+await signup('A');
+assert.deepEqual(Object.keys((await rows('public_regs'))[0]), ['id', 'course_id', 'unit', 'name_en']);
+await assert.rejects(rows('registrations'), /permission denied/);
+await assert.rejects(rows('admins'), /permission denied/);
+await assert.rejects(db.query('delete from public_regs'), /permission denied/);
+await assert.rejects(db.query(`update public_regs set name_en = 'x'`), /permission denied/);
+await assert.rejects(db.query('delete from registrations'), /permission denied/);
+await assert.rejects(db.query('delete from courses'), /permission denied/);
+await assert.rejects(db.query(`insert into registrations (course_id,unit,name_en,pay_method,paid) values (1,'U','P','現金',true)`), /permission denied/);
+await assert.rejects(signup('Z', ' A@X.TW '), /one_per_person/);
+await assert.rejects(signup('Y', 'not-an-email'), /short_fields/);
+await signup('B');
+await assert.rejects(signup('C'), /名額已滿/);
 console.log('ok');
