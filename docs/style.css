@@ -8,12 +8,17 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main{max-width:1080px;margin:auto;padding:16px 20px 48px}
 h2{font-size:1.15rem;margin:24px 0 8px}
 .pay{color:var(--mute);font-size:.875rem;border-bottom:1px solid var(--line);padding-bottom:12px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:10px}
-.course{display:grid;grid-template-columns:2fr 1.6fr 1.4fr 1fr auto;gap:12px 20px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
-.course:first-child{border-top:0}
-.course h3{margin:0;font-size:1.05rem}
-.course>.more{grid-column:1/-1}
-@media(max-width:760px){.course{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
+.course{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.course p{margin:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.head h3{margin:0;font-size:1.4rem}
+.status{font-size:.85rem;font-weight:600;white-space:nowrap}
+.teacher{border-left:3px solid var(--on);padding-left:14px}
+.teacher strong{font-size:1.1rem;margin-right:8px}
+.teacher p{font-size:.875rem;color:var(--mute);margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:.9rem}
+dt{color:var(--mute)}dd{margin:0}
 .mute,.hint{color:var(--mute);font-size:.85rem}
 summary{cursor:pointer;color:var(--mute);font-size:.85rem}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
@@ -23,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit;background:var(--card);b
 button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
 .primary{background:var(--on);border-color:var(--on);color:var(--on-fg);font-weight:600}
 .link{border:0;background:none;padding:0;min-height:0;text-decoration:underline;color:var(--mute);font-size:.85rem}
-.actions{display:flex;flex-direction:column;align-items:center;gap:6px}
+.actions{display:flex;align-items:center;gap:16px;margin-top:auto}.actions .primary{flex:1;min-height:44px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(440px,94vw);padding:22px}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog h2{margin:0}

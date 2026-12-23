@@ -18,18 +18,21 @@ function row(course, data) {
   const full = n >= max, closed = !course.is_open || today > course.deadline;
   const status = closed ? '已截止' : full ? '額滿' : n >= course.min_people ? '確定開班' : `差 ${course.min_people - n} 人開班`;
   const bio = data.teachers.find((t) => t.name === course.teacher)?.bio;
+  // 老師欄位格式是「樂團或稱號 - 名字」
+  const [group, nick] = course.teacher.includes(' - ') ? course.teacher.split(' - ') : ['', course.teacher];
   return h('article', { className: 'course' },
-    h('div', {}, h('h3', { textContent: course.name }), h('div', { className: 'mute', textContent: course.teacher })),
-    h('div', {}, h('div', { textContent: course.dates }), h('div', { className: 'mute', textContent: `${course.class_time}　${course.location}` })),
-    h('div', { textContent: course.price }),
-    h('div', {}, h('strong', { textContent: `${n} / ${max} 人` }), h('div', { className: 'mute', textContent: status }), h('div', { className: 'mute', textContent: `${course.deadline.slice(5).replace('-', '/')} 截止` })),
+    h('div', { className: 'head' }, h('h3', { textContent: course.name }),
+      h('span', { className: 'status', textContent: `${status}　${n} / ${max} 人` })),
+    h('p', { textContent: course.description }),
+    h('section', { className: 'teacher' },
+      h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group })),
+      h('p', { textContent: bio ?? '' })),
+    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['費用', course.price], ['截止', course.deadline.slice(5).replace('-', '/')]]
+      .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
+    n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
     h('div', { className: 'actions' },
-      btn('我要報名', () => open(dlg, course, '報名'), { className: 'primary', disabled: full || closed }),
+      btn(closed ? '已截止' : full ? '額滿了' : '我要報名', () => open(dlg, course, '報名'), { className: 'primary', disabled: full || closed }),
       n > 0 && btn('取消報名', () => open(cancelDlg, course, '取消報名'), { className: 'link' })),
-    h('details', { className: 'more' }, h('summary', { textContent: n > 0 ? `課程介紹與名單（${n}）` : '課程介紹' }),
-      h('p', { textContent: course.description }),
-      h('p', { className: 'mute', textContent: bio ?? '' }),
-      n > 0 && h('p', { textContent: regs.map((r) => `${r.name_en}（${r.unit}）`).join('、') })),
   );
 }
 
@@ -38,7 +41,7 @@ async function render() {
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
     data.settings.length > 0 ? h('section', { className: 'pay' }, data.settings.map((s) => h('div', { textContent: `${s.key}：${s.value}` }))) : '',
-    ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'list' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
+    ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
   );
 }
 
