@@ -1,4 +1,4 @@
-import { createApi } from './api.js?v=3';
+import { createApi } from './api.js?v=16';
 import { $, h, btn } from './dom.js';
 import { currentTier } from './price.js';
 
@@ -44,6 +44,9 @@ async function render() {
           )))),
       ];
     }),
+    h('h2', { textContent: '許願池' }),
+    ...(data.wishes ?? []).map((w) => h('p', {}, `${w.wish}（+${w.votes}）${w.nickname} `,
+      btn('刪除', () => confirm(`刪除願望「${w.wish}」？`) && act(() => api.rpc('admin_delete_wish', { pw, wish_id: w.id })), { className: 'link' }))),
   );
 }
 

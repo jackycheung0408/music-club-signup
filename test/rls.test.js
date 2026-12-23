@@ -12,7 +12,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
   grant usage on schema auth, public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;`);
-for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql']) await db.exec(sql(f));
+for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql', '005-wishes.sql']) await db.exec(sql(f));
 await db.exec(`update courses set max_people = 2, deadline = '2999-01-01' where id = 1; update courses set deadline = '2000-01-01' where id = 2;
   select set_admin_password('test-password-123'); set role anon;`);
 
@@ -82,4 +82,15 @@ assert.equal(await reminders('2027-01-13T13:00:00+08:00'), 3);
 await db.exec(`delete from mail_outbox; insert into mail_outbox (to_email,subject,body) select 'z@x.tw','s','b' from generate_series(1,9);`);
 assert.equal((await q('select * from mail_take($1)', [key])).length, 5);
 assert.equal((await q('select * from mail_take($1)', [key])).length, 0);
+// 許願池（回到匿名身分）
+await db.exec(`set role anon`);
+await q(`insert into wishes (wish, nickname) values ('想學爵士鼓', 'Ming')`);
+await assert.rejects(q(`insert into wishes (wish, votes) values ('灌票', 999)`), /permission denied/);
+await assert.rejects(q('delete from wishes'), /permission denied/);
+const [w] = await q('select * from wishes');
+await q('select plus_wish($1)', [w.id]);
+assert.equal((await q('select votes from wishes'))[0].votes, 2);
+await assert.rejects(q(`select admin_delete_wish('wrong', $1)`, [w.id]), /密碼錯誤/);
+await q('select admin_delete_wish($1, $2)', [pw, w.id]);
+assert.equal((await q('select * from wishes')).length, 0);
 console.log('ok');

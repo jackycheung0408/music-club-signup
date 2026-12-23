@@ -1,4 +1,4 @@
-import { createApi } from './api.js?v=3';
+import { createApi } from './api.js?v=16';
 import { $, h, btn } from './dom.js';
 import { tiers, currentTier } from './price.js';
 import { copyValue } from './copy.js';
@@ -17,6 +17,10 @@ function open(dialog, course, title) {
   dialog.showModal();
 }
 
+// 台北時間的日期相減，0 代表今天截止
+const daysLeft = (deadline) => Math.round((Date.parse(deadline) - Date.parse(today)) / 86400000);
+const countdown = (days) => (days === 0 ? '今天截止' : `剩 ${days} 天`);
+
 function row(course, data) {
   const regs = data.regs.filter((r) => r.course_id === course.id);
   const n = regs.length, max = course.max_people;
@@ -28,13 +32,14 @@ function row(course, data) {
   return h('article', { className: 'course' },
     h('div', { className: 'head' }, h('h3', { textContent: course.name }),
       h('span', { className: !closed && n >= course.min_people ? 'status go' : 'status', textContent: `${status} · ${n} / ${max} 人` })),
+    h('progress', { max, value: n, ariaLabel: `已報名 ${n} 人，上限 ${max} 人` }),
     h('p', { className: 'desc', textContent: course.description }),
     h('section', { className: 'teacher' },
       PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
       h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
         h('p', { textContent: bio ?? '' }))),
     price(course, n),
-    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['截止', course.deadline.slice(5).replace('-', '/')]]
+    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['截止', course.deadline.slice(5).replace('-', '/') + (closed ? '' : `（${countdown(daysLeft(course.deadline))}）`)]]
       .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
     n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
     h('div', { className: 'actions' },
@@ -86,8 +91,41 @@ function showDone(mail) {
   $('#done').showModal();
 }
 
+function summary() {
+  const count = (c) => data.regs.filter((r) => r.course_id === c.id).length;
+  const openCourses = data.courses.filter((c) => c.is_open && today <= c.deadline);
+  const next = openCourses.map((c) => c.deadline).sort()[0];
+  const formed = data.courses.filter((c) => count(c) >= c.min_people).length;
+  const el = $('#summary');
+  el.hidden = false;
+  el.replaceChildren(...[
+    ['報名截止', next ? countdown(daysLeft(next)) : '已截止'],
+    ['已報名', `${data.regs.length} 人次`],
+    ['確定開班', `${formed} / ${data.courses.length} 班`],
+  ].map(([k, v]) => h('span', {}, k, h('strong', { textContent: v }))));
+}
+
+const voted = () => JSON.parse(localStorage.getItem('voted') ?? '[]');
+
+function wishes() {
+  if (!data.wishes) return;
+  $('#wishes').hidden = false;
+  $('#wishList').replaceChildren(...[...data.wishes].sort((x, y) => y.votes - x.votes || y.id - x.id).map((w) =>
+    h('li', {},
+      h('span', {}, w.wish, w.nickname && h('span', { className: 'mute', textContent: `　${w.nickname}` })),
+      btn(`+1（${w.votes}）`, async () => {
+        try {
+          await api.rpc('plus_wish', { wish_id: w.id });
+          localStorage.setItem('voted', JSON.stringify([...voted(), w.id]));
+          await render();
+        } catch (e) { $('#wishError').textContent = e.message; }
+      }, { disabled: voted().includes(w.id) }))));
+}
+
 async function render() {
   data = await api.load();
+  summary();
+  wishes();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
     data.settings.length > 0 ? payment(data.settings) : '',
@@ -123,6 +161,16 @@ function submit(target, dialog, action, after) {
   };
 }
 submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }), ({ email }) => showDone(email));
+$('#wishForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const target = e.currentTarget;
+  $('#wishError').textContent = '';
+  try {
+    await api.wish(Object.fromEntries([...new FormData(target)].map(([k, v]) => [k, v.trim()])));
+    target.reset();
+    await render();
+  } catch (err) { $('#wishError').textContent = err.message; }
+};
 submit(cancelForm, cancelDlg, ({ email }) => api.cancel(courseId, email));
 
 try { api = await createApi(); await render(); }

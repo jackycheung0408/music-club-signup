@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <title>樂研社社課報名</title>
 <meta property="og:title" content="樂研社社課報名">
 <meta property="og:description" content="吉他、貝斯、歌唱、吼腔、宅錄、Beatbox，挑一班報名。">
@@ -17,9 +17,28 @@
 </head>
 <body>
 <header><h1>音樂研究社社課報名</h1><img src="banner.jpg" width="1200" height="370" alt="音樂研究社，你最特別"></header>
-<p class="intro">樂研社每季開社課，有吉他、貝斯、歌唱、吼腔、宅錄和 Beatbox。挑一班填表報名，人數到了就開班。</p>
+<section class="intro">
+  <p class="lead">下班後，一起玩音樂。</p>
+  <p>吉他、貝斯、歌唱、吼腔、宅錄、Beatbox，每季開課。挑一班填表報名，先付款，人數到了就開班。</p>
+  <p id="summary" class="summary" hidden></p>
+</section>
 <main id="app">載入中…</main>
-<footer><a href="admin.html">幹部管理</a></footer>
+<section id="wishes" class="wishes" hidden>
+  <h2>許願池</h2>
+  <p class="mute">想學什麼、想找哪位老師？寫下來，幹部開下一季課程時會參考。</p>
+  <form id="wishForm">
+    <input name="wish" required minlength="2" maxlength="100" placeholder="例如：想開爵士鼓班" aria-label="願望">
+    <input name="nickname" maxlength="20" placeholder="暱稱（可不填）" aria-label="暱稱">
+    <button class="primary">許願</button>
+  </form>
+  <p class="error" id="wishError"></p>
+  <ul id="wishList"></ul>
+</section>
+<footer>
+  <p>本站由樂研社幹部維護，非公司官方系統。報名資料只用於社課聯絡與收款，公開名單僅顯示單位和英文名。</p>
+  <p>聯絡幹部：<a href="mailto:subarunism@gmail.com">subarunism@gmail.com</a></p>
+  <p><a href="privacy.html">隱私權說明</a>　<a href="admin.html">幹部管理</a></p>
+</footer>
 <dialog id="dlg">
   <form id="form">
     <h2 id="dlgTitle"></h2>
@@ -52,6 +71,6 @@
   <menu><button type="button" class="primary" data-close>知道了</button></menu>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>
