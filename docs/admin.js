@@ -1,0 +1,61 @@
+import { createApi } from './api.js?v=3';
+import { $, h, btn } from './dom.js';
+
+const app = $('#app'), login = $('#login'), dlg = $('#dlg'), form = $('#form');
+let api, pw; // 密碼只留在這個分頁的記憶體，重新整理就要再輸入
+
+async function act(fn) {
+  try { await fn(); await render(); }
+  catch (e) { alert(e.message); }
+}
+
+function edit(course, bio = '') {
+  form.reset();
+  const values = course ?? { id: '', deadline: '', is_open: true };
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === 'checkbox') el.checked = values[el.name];
+    else el.value = el.name === 'bio' ? bio : values[el.name] ?? '';
+  }
+  $('#dlgTitle').textContent = course ? `編輯 ${course.name}` : '新增課程';
+  $('#formError').textContent = '';
+  dlg.showModal();
+}
+
+async function render() {
+  const [regs, data] = await Promise.all([api.rpc('admin_list', { pw }), api.load()]);
+  const cols = ['Email', '單位', '工號', '中文姓名', '英文姓名', '繳費方式', '尾號', '已繳費', ''];
+  app.replaceChildren(
+    h('p', {}, btn('新增課程', () => edit(), { className: 'primary' })),
+    ...data.courses.flatMap((c) => {
+      const mine = regs.filter((r) => r.course_id === c.id);
+      return [
+        h('h2', {}, `${c.quarter} ${c.name}（${mine.length}/${c.max_people}，已繳 ${mine.filter((r) => r.paid).length}） `,
+          btn('編輯', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio), { className: 'link' })),
+        mine.length === 0 ? h('div', { className: 'mute', textContent: '還沒有人報名' }) : h('div', { className: 'scroll' }, h('table', {},
+          h('tr', {}, cols.map((t) => h('th', { textContent: t }))),
+          mine.map((r) => h('tr', {},
+            [r.email, r.unit, r.emp_no, r.name_zh, r.name_en, r.pay_method, r.bank_tail].map((v) => h('td', { textContent: v })),
+            h('td', {}, h('input', { type: 'checkbox', checked: r.paid, ariaLabel: `${r.name_en} 已繳費`, onchange: (e) => act(() => api.rpc('admin_set_paid', { pw, reg: r.id, value: e.target.checked })) })),
+            h('td', {}, btn('刪除', () => confirm(`刪除 ${r.name_en} 的報名？`) && act(() => api.rpc('admin_delete', { pw, reg: r.id })))),
+          )))),
+      ];
+    }),
+  );
+}
+
+login.onsubmit = async (e) => {
+  e.preventDefault();
+  pw = login.elements.pw.value;
+  try { api ??= await createApi(); await render(); login.hidden = true; }
+  catch (err) { $('#loginError').textContent = err.message; }
+};
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const c = Object.fromEntries(new FormData(form));
+  c.is_open = form.elements.is_open.checked;
+  if (!c.id) delete c.id;
+  try { await api.rpc('admin_save_course', { pw, c }); dlg.close(); await render(); }
+  catch (err) { $('#formError').textContent = err.message; }
+};

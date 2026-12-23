@@ -15,6 +15,8 @@ async function supabaseApi() {
       return { courses, teachers, settings, regs };
     },
     signup: async (row) => check(await db.from('registrations').insert(row)),
+    cancel: async (course, mail) => check(await db.rpc('cancel_registration', { course, mail })),
+    rpc: async (name, args) => check(await db.rpc(name, args)),
   };
 }
 
@@ -22,13 +24,15 @@ async function supabaseApi() {
 function demoApi() {
   let n = 2;
   const courses = [
-    { id: 1, quarter: '示範', name: '吉他班', location: '會議室', class_time: '19:00-20:00', teacher: '示範老師', dates: '1/1、2/1', min_people: 3, max_people: 4, price: '3 人 NT$1,500', description: '示範課程', is_open: true },
-    { id: 2, quarter: '示範', name: '歌唱班', location: '會議室', class_time: '19:00-20:00', teacher: '示範老師', dates: '1/8、2/8', min_people: 1, max_people: 1, price: 'NT$1,800', description: '', is_open: true },
+    { id: 1, quarter: '示範', name: '吉他班', location: '會議室', class_time: '19:00-20:00', teacher: '示範老師', dates: '1/1、2/1', deadline: '2999-01-01', min_people: 3, max_people: 4, price: '3 人 NT$1,500', description: '示範課程', is_open: true },
+    { id: 2, quarter: '示範', name: '歌唱班', location: '會議室', class_time: '19:00-20:00', teacher: '示範老師', dates: '1/8、2/8', deadline: '2999-01-01', min_people: 1, max_people: 1, price: 'NT$1,800', description: '', is_open: true },
   ];
   let regs = [{ id: 1, course_id: 2, unit: 'ABC', name_en: 'Ming' }];
   return {
     load: async () => ({ courses, teachers: [{ name: '示範老師', bio: '示範簡介' }], settings: [{ key: '備註', value: '示範模式：資料不會儲存。' }], regs }),
     signup: async (row) => { regs = [...regs, { ...row, id: n++ }]; },
+    cancel: async (course, mail) => { regs = regs.filter((r) => r.course_id !== course || r.email !== mail); },
+    rpc: async () => { throw new Error('示範模式沒有管理功能'); },
   };
 }
 

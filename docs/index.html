@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css?v=3">
 <title>樂研社社課報名</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header><div><h1>樂研社社課</h1><p>選一堂想學的，填表就報名。人數到了就開班。</p></div></header>
+<header><h1>音樂研究社社課報名</h1><img src="logo.jpg" width="1200" height="600" alt="音樂研究社，你最特別"></header>
 <main id="app">載入中…</main>
+<footer><a href="admin.html">幹部管理</a></footer>
 <dialog id="dlg">
   <form id="form">
     <h2 id="dlgTitle"></h2>
@@ -22,12 +22,21 @@
     <label>英文姓名<input name="name_en" required></label>
     <label>繳費方式<select name="pay_method"><option>銀行轉帳</option><option>LINE Pay</option><option>現金</option></select></label>
     <label>銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="轉帳才需要"></label>
-    <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。要取消報名請聯絡幹部。</p>
+    <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。</p>
     <p class="error" id="formError"></p>
-    <menu><button type="button" id="close">取消</button><button class="primary">送出報名</button></menu>
+    <menu><button type="button" data-close>關閉</button><button class="primary">送出報名</button></menu>
+  </form>
+</dialog>
+<dialog id="cancelDlg">
+  <form id="cancelForm">
+    <h2 id="cancelTitle"></h2>
+    <label>報名時填的 Email<input name="email" type="email" required></label>
+    <p class="hint">已繳費的報名請找幹部取消。</p>
+    <p class="error" id="cancelError"></p>
+    <menu><button type="button" data-close>關閉</button><button class="primary">取消這筆報名</button></menu>
   </form>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

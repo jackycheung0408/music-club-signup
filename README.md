@@ -1,6 +1,6 @@
 # 樂研社社課報名
 
-免登入即可瀏覽課程和報名；公開名單只顯示單位與英文名。幹部在 Supabase Table Editor 取消報名、勾已繳費。建好資料庫後再執行 `supabase/002-no-login.sql`（下方 Google 登入步驟已不需要）。前端在 `docs/`（無需 build），資料在 Supabase。
+免登入即可瀏覽課程和報名；公開名單只顯示單位與英文名。社員可用 Email 自助取消未繳費的報名；幹部用 `admin.html`（共用密碼）管理。依序再執行 `supabase/003-admin.sql`，然後在 SQL Editor 執行 `select public.set_admin_password('至少12字');`。建好資料庫後再執行 `supabase/002-no-login.sql`（下方 Google 登入步驟已不需要）。前端在 `docs/`（無需 build），資料在 Supabase。
 
 ## 上線步驟
 
