@@ -45,10 +45,10 @@ function row(course, data) {
 function price(course, n) {
   const now = currentTier(course.price, n);
   if (!now) return h('p', { textContent: course.price });
-  const others = tiers(course.price).filter((t) => t !== now && t.people !== now.people);
+  const cheaper = tiers(course.price).filter((t) => t.people > n && t.people > now.people);
   return h('div', { className: 'price' },
     h('span', { textContent: '每人' }), h('strong', { textContent: `NT$${now.amount}` }),
-    h('span', { className: 'mute', textContent: [`${now.people} 人時`, ...others.map((t) => `${t.people} 人時 NT$${t.amount}`)].join('；') }));
+    cheaper.length > 0 && h('span', { className: 'mute', textContent: cheaper.map((t) => `滿 ${t.people} 人降為 NT$${t.amount}`).join('，') }));
 }
 
 async function render() {
