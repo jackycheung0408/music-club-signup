@@ -32,7 +32,9 @@ async function render() {
       const mine = regs.filter((r) => r.course_id === c.id);
       return [
         h('h2', {}, `${c.quarter} ${c.name}（${mine.length}/${c.max_people}，已繳 ${mine.filter((r) => r.paid).length}，每人應繳 NT$${currentTier(c.price, mine.length)?.amount ?? '—'}） `,
-          btn('編輯', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio), { className: 'link' })),
+          btn('編輯', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio), { className: 'link' }), ' ',
+          mine.length > 0 && btn(mine.length >= c.min_people ? '寄開班通知' : '寄流班通知', () => confirm(`寄通知給 ${c.name} 的 ${mine.length} 人？`)
+            && act(async () => alert(`已排入 ${await api.rpc('admin_notify', { pw, course: c.id })} 封信（寄過的不會重寄）`)), { className: 'link' })),
         mine.length === 0 ? h('div', { className: 'mute', textContent: '還沒有人報名' }) : h('div', { className: 'scroll' }, h('table', {},
           h('tr', {}, cols.map((t) => h('th', { textContent: t }))),
           mine.map((r) => h('tr', {},

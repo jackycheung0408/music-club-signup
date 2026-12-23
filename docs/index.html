@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <title>樂研社社課報名</title>
+<meta property="og:title" content="樂研社社課報名">
+<meta property="og:description" content="吉他、貝斯、歌唱、吼腔、宅錄、Beatbox，挑一班報名。">
+<meta property="og:url" content="https://jackycheung0408.github.io/music-club-signup/">
+<meta property="og:image" content="https://jackycheung0408.github.io/music-club-signup/logo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <header><h1>音樂研究社社課報名</h1><img src="banner.jpg" width="1200" height="370" alt="音樂研究社，你最特別"></header>
@@ -24,6 +31,7 @@
     <label>英文姓名<input name="name_en" required></label>
     <label>繳費方式<select name="pay_method"><option>銀行轉帳</option><option>LINE Pay</option><option>現金</option></select></label>
     <label id="bankField">銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="匯款帳號末幾碼"></label>
+    <p class="hint" id="payHint"></p>
     <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。</p>
     <p class="error" id="formError"></p>
     <menu><button type="button" data-close>關閉</button><button class="primary">送出報名</button></menu>
@@ -38,7 +46,12 @@
     <menu><button type="button" data-close>關閉</button><button class="primary">取消這筆報名</button></menu>
   </form>
 </dialog>
+<dialog id="done">
+  <h2 id="doneTitle"></h2>
+  <div id="doneBody"></div>
+  <menu><button type="button" class="primary" data-close>知道了</button></menu>
+</dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=13"></script>
+<script type="module" src="app.js?v=14"></script>
 </body>
 </html>

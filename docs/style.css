@@ -42,3 +42,10 @@ menu{display:flex;justify-content:flex-end;gap:8px;padding:0}
 .error{color:var(--err)}
 footer{text-align:center;padding:0 0 32px}footer a{color:var(--mute);font-size:.8rem}
 #login{max-width:360px;margin:24px auto}
+#done h2{margin:0}#done table{font-size:.8rem;white-space:normal}#done th,#done td{padding:6px 8px}#done button{white-space:nowrap}
+@media(max-width:600px){
+  main{padding:8px 12px 40px}.intro{padding:14px 12px 0;font-size:1rem}
+  .course{padding:16px}.teacher img{width:72px;height:72px}
+  input,select,textarea{font-size:16px}
+  .pay table{white-space:normal}.pay th,.pay td{padding:8px}.pay td:first-child,.pay button{white-space:nowrap}
+}

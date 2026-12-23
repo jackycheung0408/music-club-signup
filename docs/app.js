@@ -6,11 +6,12 @@ import { copyValue } from './copy.js';
 // 老師照片：新老師要放照片時，把檔案放進 docs/teachers/ 並在這裡加一行
 const PHOTOS = { 阿中: 'azhong', 浚瑋: 'weiwei', 吉米: 'jimmy', 升Re: 're', 米勒: 'miller', Echo: 'echo' };
 const app = $('#app'), dlg = $('#dlg'), form = $('#form'), cancelDlg = $('#cancelDlg'), cancelForm = $('#cancelForm');
-let api, courseId;
+let api, courseId, data;
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
 
 function open(dialog, course, title) {
   courseId = course.id;
+  if (dialog === dlg) $('#payHint').textContent = `報名後請先付 ${upfront(course)}，降價會退差額。確認信寄到上面的 Email。`;
   dialog.querySelector('h2').textContent = `${title} ${course.name}`;
   dialog.querySelector('.error').textContent = '';
   dialog.showModal();
@@ -52,28 +53,41 @@ function price(course, n) {
     cheaper.length > 0 && h('span', { className: 'mute', textContent: cheaper.map((t) => `滿 ${t.people} 人降為 NT$${t.amount}`).join('，') }));
 }
 
+const copyBtn = (key, copy) => btn('複製', async (e) => {
+  const button = e.currentTarget;
+  await navigator.clipboard.writeText(copy);
+  button.textContent = '已複製';
+  setTimeout(() => { button.textContent = '複製'; }, 1500);
+}, { className: 'copy', ariaLabel: `複製${key}` });
+
+const payTable = (settings) => h('div', { className: 'scroll' }, h('table', {},
+  h('tr', {}, ['方式', '帳號', ''].map((t) => h('th', { textContent: t }))),
+  settings.filter((s) => s.key !== '備註').map(({ key, value }) => {
+    const copy = copyValue(value);
+    return h('tr', {}, h('td', { textContent: key }), h('td', { textContent: value }), h('td', {}, copy && copyBtn(key, copy)));
+  })));
+
 // 付款方式列成表格，備註放在表格下方
-function payment(settings) {
-  const copyBtn = (key, copy) => btn('複製', async (e) => {
-    const button = e.currentTarget;
-    await navigator.clipboard.writeText(copy);
-    button.textContent = '已複製';
-    setTimeout(() => { button.textContent = '複製'; }, 1500);
-  }, { className: 'copy', ariaLabel: `複製${key}` });
-  const notes = settings.filter((s) => s.key === '備註');
-  return h('section', { className: 'pay' },
-    h('h2', { textContent: '付款方式' }),
-    h('div', { className: 'scroll' }, h('table', {},
-      h('tr', {}, ['方式', '帳號', ''].map((t) => h('th', { textContent: t }))),
-      settings.filter((s) => s.key !== '備註').map(({ key, value }) => {
-        const copy = copyValue(value);
-        return h('tr', {}, h('td', { textContent: key }), h('td', { textContent: value }), h('td', {}, copy && copyBtn(key, copy)));
-      }))),
-    notes.map((s) => h('p', { className: 'mute', textContent: `備註：${s.value}` })));
+const payment = (settings) => h('section', { className: 'pay' },
+  h('h2', { textContent: '付款方式' }), payTable(settings),
+  settings.filter((s) => s.key === '備註').map((s) => h('p', { className: 'mute', textContent: `備註：${s.value}` })));
+
+// 報名時先收最高價（第一級）
+const upfront = (course) => (tiers(course.price)[0] ? `NT$${tiers(course.price)[0].amount}` : course.price);
+
+function showDone(mail) {
+  const course = data.courses.find((c) => c.id === courseId);
+  $('#doneTitle').textContent = `${course.name} 報名成功`;
+  $('#doneBody').replaceChildren(
+    h('div', { className: 'price' }, h('span', { textContent: '應付' }), h('strong', { textContent: upfront(course) })),
+    h('p', { textContent: `請在 ${course.deadline.slice(5).replace('-', '/')} 前完成付款，逾期由幹部刪除報名。人數達到優惠級距會退差額。` }),
+    payTable(data.settings),
+    h('p', { className: 'mute', textContent: `確認信會寄到 ${mail}，沒收到請看垃圾郵件匣。` }));
+  $('#done').showModal();
 }
 
 async function render() {
-  const data = await api.load();
+  data = await api.load();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
     data.settings.length > 0 ? payment(data.settings) : '',
@@ -97,18 +111,18 @@ form.addEventListener('change', syncFields);
 form.addEventListener('reset', () => setTimeout(syncFields));
 syncFields();
 
-function submit(target, dialog, action) {
+function submit(target, dialog, action, after) {
   target.onsubmit = async (e) => {
     e.preventDefault();
     const button = target.querySelector('.primary');
     button.disabled = true;
     const values = Object.fromEntries([...new FormData(target)].map(([k, v]) => [k, v.trim()]));
-    try { await action(values); dialog.close(); target.reset(); await render(); }
+    try { await action(values); dialog.close(); target.reset(); await render(); after?.(values); }
     catch (err) { target.querySelector('.error').textContent = err.message.includes('one_per_person') ? '這個 Email 已經報名過這堂課了' : err.message; }
     finally { button.disabled = false; }
   };
 }
-submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }));
+submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }), ({ email }) => showDone(email));
 submit(cancelForm, cancelDlg, ({ email }) => api.cancel(courseId, email));
 
 try { api = await createApi(); await render(); }
