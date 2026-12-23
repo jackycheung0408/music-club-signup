@@ -10,7 +10,7 @@
 4. Google Cloud Console 建立 OAuth Client（Web），redirect URI 填 Supabase「Auth > Providers > Google」頁面顯示的 callback URL；把 Client ID/Secret 貼回該頁。
 5. Supabase「Auth > Providers」關閉 Email。
 6. 把 Project URL 與 anon key 填入 `site/config.js`，push。
-7. GitHub「Settings > Pages > Source」選 GitHub Actions。
+7. 部署 `site/` 資料夾（託管服務尚未決定：目前 GitHub 方案不支援私人 repo 使用 Pages）。
 8. Supabase「Auth > URL Configuration」的 Site URL 與 Redirect URLs 填網站網址。
 
 公司網域寫在 `supabase/schema.sql` 的 `is_member()`。
