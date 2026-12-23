@@ -1,0 +1,24 @@
+# 樂研社社課報名
+
+社員用 Google 登入後可瀏覽課程、報名、查看報名名單。前端在 `site/`（無需 build），資料在 Supabase。
+
+## 上線步驟
+
+1. supabase.com 建立專案（Region 選 Tokyo 或 Singapore）。
+2. SQL Editor 依序執行 `supabase/schema.sql`、`supabase/courses.sql`。
+3. 複製 `supabase/private.example.sql` 為 `supabase/private.sql`，填幹部 email、畢業生 email、匯款帳號，再執行。此檔不進 git。
+4. Google Cloud Console 建立 OAuth Client（Web），redirect URI 填 Supabase「Auth > Providers > Google」頁面顯示的 callback URL；把 Client ID/Secret 貼回該頁。
+5. Supabase「Auth > Providers」關閉 Email。
+6. 把 Project URL 與 anon key 填入 `site/config.js`，push。
+7. GitHub「Settings > Pages > Source」選 GitHub Actions。
+8. Supabase「Auth > URL Configuration」的 Site URL 與 Redirect URLs 填網站網址。
+
+公司網域寫在 `supabase/schema.sql` 的 `is_member()`。
+
+## 每季開新課
+
+在 Supabase Table Editor 的 `courses` 新增列；舊課把 `is_open` 改成 false。
+
+## 測試
+
+    cd test && npm install && npm test

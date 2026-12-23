@@ -1,0 +1,3 @@
+supabase/private*.sql
+node_modules/
+.DS_Store
