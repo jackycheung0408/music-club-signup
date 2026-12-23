@@ -10,7 +10,7 @@ async function act(fn) {
   catch (e) { alert(e.message); }
 }
 
-function edit(course, bio = '') {
+function edit(course, bio = '', focus) {
   form.reset();
   const values = course ?? { id: '', deadline: '', is_open: true };
   for (const el of form.elements) {
@@ -21,6 +21,7 @@ function edit(course, bio = '') {
   $('#dlgTitle').textContent = course ? `編輯 ${course.name}` : '新增課程';
   $('#formError').textContent = '';
   dlg.showModal();
+  if (focus) form.elements[focus].select();
 }
 
 async function render() {
@@ -32,6 +33,7 @@ async function render() {
       const mine = regs.filter((r) => r.course_id === c.id);
       return [
         h('h2', {}, `${c.quarter} ${c.name}（${mine.length}/${c.max_people}，已繳 ${mine.filter((r) => r.paid).length}，每人應繳 NT$${currentTier(c.price, mine.length)?.amount ?? '—'}） `,
+          btn('改期', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio, 'dates'), { className: 'link' }), ' ',
           btn('編輯', () => edit(c, data.teachers.find((t) => t.name === c.teacher)?.bio), { className: 'link' }), ' ',
           mine.length > 0 && btn(mine.length >= c.min_people ? '寄開班通知' : '寄流班通知', () => confirm(`寄通知給 ${c.name} 的 ${mine.length} 人？`)
             && act(async () => alert(`已排入 ${await api.rpc('admin_notify', { pw, course: c.id })} 封信（寄過的不會重寄）`)), { className: 'link' })),

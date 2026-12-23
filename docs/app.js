@@ -21,6 +21,31 @@ function open(dialog, course, title) {
 const daysLeft = (deadline) => Math.round((Date.parse(deadline) - Date.parse(today)) / 86400000);
 const countdown = (days) => (days === 0 ? '今天截止' : `剩 ${days} 天`);
 
+// 進度條：直線標出開班人數，載入時從 0 長到目前人數
+function bar(course, n) {
+  const pct = (v) => `${Math.min(100, (v / course.max_people) * 100)}%`;
+  const el = h('div', { className: n >= course.min_people ? 'bar go' : 'bar', role: 'img', ariaLabel: `已報名 ${n} 人，${course.min_people} 人開班，上限 ${course.max_people} 人` },
+    h('i'), course.min_people < course.max_people && h('b'));
+  el.style.setProperty('--n', pct(n));
+  el.style.setProperty('--min', pct(course.min_people));
+  return el;
+}
+
+// 各班一列，點了跳到該班
+function overview(courses) {
+  return h('section', {},
+    h('h2', { textContent: '各班概況' }),
+    h('ul', { className: 'overview' }, courses.map((c) => {
+      const n = data.regs.filter((r) => r.course_id === c.id).length;
+      const closed = !c.is_open || today > c.deadline;
+      const status = closed ? '已截止' : n >= c.max_people ? '額滿' : n >= c.min_people ? '確定開班' : `差 ${c.min_people - n} 人`;
+      return h('li', {}, h('a', { href: `#c${c.id}` },
+        h('span', { textContent: c.name }), bar(c, n),
+        h('span', { className: 'count', textContent: `${n} / ${c.max_people}` }),
+        h('span', { className: !closed && n >= c.min_people ? 'status go' : 'status', textContent: status })));
+    })));
+}
+
 function row(course, data) {
   const regs = data.regs.filter((r) => r.course_id === course.id);
   const n = regs.length, max = course.max_people;
@@ -29,10 +54,10 @@ function row(course, data) {
   const bio = data.teachers.find((t) => t.name === course.teacher)?.bio;
   // 老師欄位格式是「樂團或稱號 - 名字」
   const [group, nick] = course.teacher.includes(' - ') ? course.teacher.split(' - ') : ['', course.teacher];
-  return h('article', { className: 'course' },
+  return h('article', { className: 'course', id: `c${course.id}` },
     h('div', { className: 'head' }, h('h3', { textContent: course.name }),
       h('span', { className: !closed && n >= course.min_people ? 'status go' : 'status', textContent: `${status} · ${n} / ${max} 人` })),
-    h('progress', { max, value: n, ariaLabel: `已報名 ${n} 人，上限 ${max} 人` }),
+    bar(course, n),
     h('p', { className: 'desc', textContent: course.description }),
     h('section', { className: 'teacher' },
       PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
@@ -128,6 +153,7 @@ async function render() {
   wishes();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
+    data.courses.length > 0 ? overview(data.courses.filter((c) => c.quarter === quarters[0])) : '',
     data.settings.length > 0 ? payment(data.settings) : '',
     ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
   );

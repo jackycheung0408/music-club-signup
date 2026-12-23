@@ -12,7 +12,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
   grant usage on schema auth, public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;`);
-for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql', '005-wishes.sql']) await db.exec(sql(f));
+for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql', '005-wishes.sql', '006-reschedule.sql']) await db.exec(sql(f));
 await db.exec(`update courses set max_people = 2, deadline = '2999-01-01' where id = 1; update courses set deadline = '2000-01-01' where id = 2;
   select set_admin_password('test-password-123'); set role anon;`);
 
@@ -93,4 +93,11 @@ assert.equal((await q('select votes from wishes'))[0].votes, 2);
 await assert.rejects(q(`select admin_delete_wish('wrong', $1)`, [w.id]), /密碼錯誤/);
 await q('select admin_delete_wish($1, $2)', [pw, w.id]);
 assert.equal((await q('select * from wishes')).length, 0);
+// 改期通知
+await db.exec(`reset role; delete from mail_outbox; update courses set description = 'x' where id = 3;`);
+assert.equal((await q('select * from mail_outbox')).length, 0);
+await db.exec(`update courses set dates = '1/21、2/25' where id = 3;`);
+const moved = await q('select * from mail_outbox');
+assert.equal(moved.length, 3);
+assert.match(moved[0].body, /1\/21、2\/25/);
 console.log('ok');
