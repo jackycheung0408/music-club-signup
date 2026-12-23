@@ -21,20 +21,21 @@ function openForm(course) {
 
 function card(course, data) {
   const regs = data.regs.filter((r) => r.course_id === course.id);
-  const full = regs.length >= course.max_people;
-  const status = !course.is_open ? '已截止' : full ? '額滿' : regs.length >= course.min_people ? '已達開班人數' : `差 ${course.min_people - regs.length} 人開班`;
+  const n = regs.length, max = course.max_people;
+  const full = n >= max, closed = !course.is_open;
+  const status = closed ? '已截止' : full ? '額滿' : n >= course.min_people ? '確定開班' : `差 ${course.min_people - n} 人開班`;
   const bio = data.teachers.find((t) => t.name === course.teacher)?.bio;
-  const cols = ['單位', '英文姓名'];
-  return h('section', { className: 'card' },
-    h('div', { className: 'top' }, h('h2', { textContent: course.name }), h('span', { className: 'badge', textContent: `${regs.length}/${course.max_people}・${status}` })),
-    h('div', { textContent: `${course.dates}　${course.class_time}　${course.location}` }),
+  return h('article', { className: 'card' },
+    h('h3', { textContent: course.name }),
+    h('div', { className: 'dates' }, course.dates.split('、').map((d) => h('span', { textContent: d }))),
+    h('div', { textContent: `${course.class_time}，${course.location}` }),
     h('div', { textContent: course.price }),
     h('div', { className: 'mute', textContent: course.description }),
-    h('details', {}, h('summary', { textContent: `師資：${course.teacher}` }), h('p', { textContent: bio ?? '' })),
-    regs.length > 0 && h('div', { className: 'scroll' }, h('table', {},
-      h('tr', {}, cols.map((c) => h('th', { textContent: c }))),
-      regs.map((r) => h('tr', {}, [r.unit, r.name_en].map((v) => h('td', { textContent: v })))))),
-    h('p', {}, btn('我要報名', () => openForm(course), { className: 'primary', disabled: full || !course.is_open })),
+    h('details', {}, h('summary', { textContent: `老師：${course.teacher}` }), h('p', { textContent: bio ?? '' })),
+    h('div', { className: 'seats', ariaHidden: 'true' }, Array.from({ length: max }, (_, i) => h('i', { className: i < n ? 'on' : '' }))),
+    h('div', { className: 'status' }, h('span', { textContent: status }), h('span', { textContent: `${n} / ${max} 人` })),
+    n > 0 && h('ul', { className: 'people' }, regs.map((r) => h('li', { textContent: `${r.name_en}・${r.unit}` }))),
+    btn(closed ? '已截止' : full ? '額滿了' : '我要報名', () => openForm(course), { className: 'primary', disabled: full || closed }),
   );
 }
 
@@ -42,8 +43,8 @@ async function render() {
   const data = await api.load();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
-    data.settings.length > 0 ? h('section', { className: 'card' }, h('h2', { textContent: '繳費資訊' }), data.settings.map((s) => h('div', { textContent: `${s.key}：${s.value}` }))) : '',
-    ...quarters.flatMap((q) => [h('h2', { textContent: q }), ...data.courses.filter((c) => c.quarter === q).map((c) => card(c, data))]),
+    ...quarters.flatMap((q) => [h('h2', { className: 'quarter', textContent: q }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => card(c, data)))]),
+    data.settings.length > 0 ? h('section', { className: 'pay' }, h('h2', { textContent: '繳費資訊' }), data.settings.map((s) => h('div', { textContent: `${s.key}：${s.value}` }))) : '',
   );
 }
 
