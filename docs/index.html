@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <title>樂研社社課報名</title>
 </head>
 <body>
@@ -16,12 +16,13 @@
   <form id="form">
     <h2 id="dlgTitle"></h2>
     <label>Email<input name="email" type="email" required></label>
-    <label>單位<input name="unit" required placeholder="UPD／畢業生"></label>
-    <label>工號<input name="emp_no" placeholder="NY0000"></label>
+    <label>單位<select name="unit" required><option value="">請選擇</option><option>UPD</option><option>USD</option><option>OD</option><option>ABD</option><option>FSD</option><option>HR</option><option>CEOO</option><option>畢業生</option><option>其他</option></select></label>
+    <label id="otherField" hidden>單位名稱<input name="unit_other" required maxlength="30" disabled></label>
+    <label id="empField">工號<input name="emp_no" placeholder="NY0000"></label>
     <label>中文姓名<input name="name_zh"></label>
     <label>英文姓名<input name="name_en" required></label>
     <label>繳費方式<select name="pay_method"><option>銀行轉帳</option><option>LINE Pay</option><option>現金</option></select></label>
-    <label>銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="轉帳才需要"></label>
+    <label id="bankField">銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="匯款帳號末幾碼"></label>
     <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。</p>
     <p class="error" id="formError"></p>
     <menu><button type="button" data-close>關閉</button><button class="primary">送出報名</button></menu>
@@ -37,6 +38,6 @@
   </form>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

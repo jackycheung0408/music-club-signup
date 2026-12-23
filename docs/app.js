@@ -60,6 +60,22 @@ async function render() {
   );
 }
 
+// 用不到的欄位藏起來並停用，停用的欄位不會送出
+function syncFields() {
+  const { unit, pay_method: pay } = form.elements;
+  const show = (id, on) => {
+    const field = $(id);
+    field.hidden = !on;
+    field.querySelector('input').disabled = !on;
+  };
+  show('#otherField', unit.value === '其他');
+  show('#empField', unit.value !== '畢業生');
+  show('#bankField', pay.value === '銀行轉帳');
+}
+form.addEventListener('change', syncFields);
+form.addEventListener('reset', () => setTimeout(syncFields));
+syncFields();
+
 function submit(target, dialog, action) {
   target.onsubmit = async (e) => {
     e.preventDefault();
@@ -71,7 +87,7 @@ function submit(target, dialog, action) {
     finally { button.disabled = false; }
   };
 }
-submit(form, dlg, (values) => api.signup({ ...values, course_id: courseId }));
+submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }));
 submit(cancelForm, cancelDlg, ({ email }) => api.cancel(courseId, email));
 
 try { api = await createApi(); await render(); }
