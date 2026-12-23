@@ -21,6 +21,7 @@ h2{font-size:1.15rem;margin:24px 0 8px}
 .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.price strong{font-size:1.6rem}
 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:.9rem}
 dt{color:var(--mute)}dd{margin:0}
+.copy{min-height:28px;padding:1px 10px;margin:2px 0;font-size:.8rem}
 .mute,.hint{color:var(--mute);font-size:.85rem}
 summary{cursor:pointer;color:var(--mute);font-size:.85rem}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}

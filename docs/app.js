@@ -1,6 +1,7 @@
 import { createApi } from './api.js?v=3';
 import { $, h, btn } from './dom.js';
 import { tiers, currentTier } from './price.js';
+import { copyValue } from './copy.js';
 
 // 老師照片：新老師要放照片時，把檔案放進 docs/teachers/ 並在這裡加一行
 const PHOTOS = { 阿中: 'azhong', 浚瑋: 'weiwei', 吉米: 'jimmy', 升Re: 're', 米勒: 'miller', Echo: 'echo' };
@@ -51,11 +52,21 @@ function price(course, n) {
     cheaper.length > 0 && h('span', { className: 'mute', textContent: cheaper.map((t) => `滿 ${t.people} 人降為 NT$${t.amount}`).join('，') }));
 }
 
+function payLine({ key, value }) {
+  const copy = copyValue(value);
+  return h('div', {}, `${key}：${value} `, copy && btn('複製', async (e) => {
+    const button = e.currentTarget;
+    await navigator.clipboard.writeText(copy);
+    button.textContent = '已複製';
+    setTimeout(() => { button.textContent = '複製'; }, 1500);
+  }, { className: 'copy', ariaLabel: `複製${key}` }));
+}
+
 async function render() {
   const data = await api.load();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
-    data.settings.length > 0 ? h('section', { className: 'pay' }, data.settings.map((s) => h('div', { textContent: `${s.key}：${s.value}` }))) : '',
+    data.settings.length > 0 ? h('section', { className: 'pay' }, data.settings.map(payLine)) : '',
     ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
   );
 }
