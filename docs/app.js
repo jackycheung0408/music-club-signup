@@ -27,7 +27,7 @@ function row(course, data) {
       h('span', { className: 'status', textContent: `${status}　${n} / ${max} 人` })),
     h('p', { textContent: course.description }),
     h('section', { className: 'teacher' },
-      PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg`, alt: `${nick} 老師`, loading: 'lazy' }),
+      PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
       h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
         h('p', { textContent: bio ?? '' }))),
     h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['費用', course.price], ['截止', course.deadline.slice(5).replace('-', '/')]]
