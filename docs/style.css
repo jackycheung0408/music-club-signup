@@ -7,7 +7,8 @@ header img{display:block;margin:auto;width:min(1080px,100%);height:auto}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main{max-width:1080px;margin:auto;padding:16px 20px 48px}
 h2{font-size:1.15rem;margin:24px 0 8px}
-.pay{color:var(--mute);font-size:.875rem;border-bottom:1px solid var(--line);padding-bottom:12px}
+.intro{max-width:1080px;margin:auto;padding:20px 20px 0;font-size:1.05rem}
+.pay td:nth-child(2){white-space:normal;font-variant-numeric:tabular-nums}.pay td:last-child{text-align:right}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
 .course{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .course p{margin:0}

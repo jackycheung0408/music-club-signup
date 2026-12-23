@@ -52,21 +52,31 @@ function price(course, n) {
     cheaper.length > 0 && h('span', { className: 'mute', textContent: cheaper.map((t) => `滿 ${t.people} 人降為 NT$${t.amount}`).join('，') }));
 }
 
-function payLine({ key, value }) {
-  const copy = copyValue(value);
-  return h('div', {}, `${key}：${value} `, copy && btn('複製', async (e) => {
+// 付款方式列成表格，備註放在表格下方
+function payment(settings) {
+  const copyBtn = (key, copy) => btn('複製', async (e) => {
     const button = e.currentTarget;
     await navigator.clipboard.writeText(copy);
     button.textContent = '已複製';
     setTimeout(() => { button.textContent = '複製'; }, 1500);
-  }, { className: 'copy', ariaLabel: `複製${key}` }));
+  }, { className: 'copy', ariaLabel: `複製${key}` });
+  const notes = settings.filter((s) => s.key === '備註');
+  return h('section', { className: 'pay' },
+    h('h2', { textContent: '付款方式' }),
+    h('div', { className: 'scroll' }, h('table', {},
+      h('tr', {}, ['方式', '帳號', ''].map((t) => h('th', { textContent: t }))),
+      settings.filter((s) => s.key !== '備註').map(({ key, value }) => {
+        const copy = copyValue(value);
+        return h('tr', {}, h('td', { textContent: key }), h('td', { textContent: value }), h('td', {}, copy && copyBtn(key, copy)));
+      }))),
+    notes.map((s) => h('p', { className: 'mute', textContent: `備註：${s.value}` })));
 }
 
 async function render() {
   const data = await api.load();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
-    data.settings.length > 0 ? h('section', { className: 'pay' }, data.settings.map(payLine)) : '',
+    data.settings.length > 0 ? payment(data.settings) : '',
     ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
   );
 }
