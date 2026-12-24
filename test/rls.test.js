@@ -12,7 +12,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
   grant usage on schema auth, public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;`);
-for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql', '005-wishes.sql', '006-reschedule.sql']) await db.exec(sql(f));
+for (const f of ['schema.sql', 'courses.sql', 'private.example.sql', '002-no-login.sql', '003-admin.sql', '004-mail.sql', '005-wishes.sql', '006-reschedule.sql', '007-lockout.sql']) await db.exec(sql(f));
 await db.exec(`update courses set max_people = 2, deadline = '2999-01-01' where id = 1; update courses set deadline = '2000-01-01' where id = 2;
   select set_admin_password('test-password-123'); set role anon;`);
 
@@ -100,4 +100,16 @@ await db.exec(`update courses set dates = '1/21、2/25' where id = 3;`);
 const moved = await q('select * from mail_outbox');
 assert.equal(moved.length, 3);
 assert.match(moved[0].body, /1\/21、2\/25/);
+// 密碼下限與鎖定
+await db.exec(`reset role`);
+await assert.rejects(q(`select set_admin_password('abc')`), /至少 4 字/);
+await db.exec(`select set_admin_password('k7Qz'); set role anon;`);
+const tryPw = (x) => q('select * from admin_list($1)', [x]);
+await assert.rejects(q(`select setval('admin_fails', 1)`), /permission denied/);
+for (let i = 0; i < 4; i++) await assert.rejects(tryPw('bad'), /密碼錯誤/);
+await tryPw('k7Qz'); // 成功會歸零
+for (let i = 0; i < 5; i++) await assert.rejects(tryPw('bad'), /密碼錯誤/);
+await assert.rejects(tryPw('k7Qz'), /15 分鐘/);
+await db.exec(`reset role; select setval('admin_locked_until', 0); set role anon;`);
+await tryPw('k7Qz');
 console.log('ok');
