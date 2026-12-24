@@ -23,6 +23,8 @@ const PROFILE = ['email', 'unit', 'unit_other', 'emp_no', 'name_zh', 'name_en', 
 function fill() {
   const saved = JSON.parse(localStorage.getItem('profile') ?? '{}');
   for (const k of PROFILE) if (saved[k]) form.elements[k].value = saved[k];
+  // 記住的繳費方式已經停用時，選回第一個
+  if (form.elements.pay_method.selectedIndex < 0) form.elements.pay_method.selectedIndex = 0;
   syncFields();
 }
 
