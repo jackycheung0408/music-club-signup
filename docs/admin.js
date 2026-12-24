@@ -26,7 +26,7 @@ function edit(course, bio = '', focus) {
 
 async function render() {
   const [regs, data] = await Promise.all([api.rpc('admin_list', { pw }), api.load()]);
-  const cols = ['Email', '單位', '工號', '中文姓名', '英文姓名', '繳費方式', '尾號', '已繳費', ''];
+  const cols = ['Email', '單位', '工號', '中文姓名', '英文姓名', '繳費方式', '付款回報', '已繳費', ''];
   app.replaceChildren(
     h('p', {}, btn('新增課程', () => edit(), { className: 'primary' })),
     ...data.courses.flatMap((c) => {
@@ -40,7 +40,7 @@ async function render() {
         mine.length === 0 ? h('div', { className: 'mute', textContent: '還沒有人報名' }) : h('div', { className: 'scroll' }, h('table', {},
           h('tr', {}, cols.map((t) => h('th', { textContent: t }))),
           mine.map((r) => h('tr', {},
-            [r.email, r.unit, r.emp_no, r.name_zh, r.name_en, r.pay_method, r.bank_tail].map((v) => h('td', { textContent: v })),
+            [r.email, r.unit, r.emp_no, r.name_zh, r.name_en, r.pay_method, r.reported_at ? `${r.paid ? '' : '待核對 '}${r.paid_on.slice(5).replace('-', '/')} ${r.bank_tail}` : r.bank_tail].map((v) => h('td', { textContent: v })),
             h('td', {}, h('input', { type: 'checkbox', checked: r.paid, ariaLabel: `${r.name_en} 已繳費`, onchange: (e) => act(() => api.rpc('admin_set_paid', { pw, reg: r.id, value: e.target.checked })) })),
             h('td', {}, btn('刪除', () => confirm(`刪除 ${r.name_en} 的報名？`) && act(() => api.rpc('admin_delete', { pw, reg: r.id })))),
           )))),

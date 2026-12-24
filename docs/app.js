@@ -11,10 +11,33 @@ const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }
 
 function open(dialog, course, title) {
   courseId = course.id;
+  if (dialog === dlg) fill();
   if (dialog === dlg) $('#payHint').textContent = `報名後請先付 ${upfront(course)}，降價會退差額。確認信寄到上面的 Email。`;
   dialog.querySelector('h2').textContent = `${title} ${course.name}`;
   dialog.querySelector('.error').textContent = '';
   dialog.showModal();
+}
+
+// 記住上次填的資料，報第二班不用重打；只存在使用者自己的瀏覽器
+const PROFILE = ['email', 'unit', 'unit_other', 'emp_no', 'name_zh', 'name_en', 'pay_method'];
+function fill() {
+  const saved = JSON.parse(localStorage.getItem('profile') ?? '{}');
+  for (const k of PROFILE) if (saved[k]) form.elements[k].value = saved[k];
+  syncFields();
+}
+
+function ask(dialog) {
+  const target = dialog.querySelector('form');
+  target.elements.email.value = JSON.parse(localStorage.getItem('profile') ?? '{}').email ?? '';
+  if (target.elements.paid_date) Object.assign(target.elements.paid_date, { max: today, value: today });
+  dialog.querySelector('.error').textContent = '';
+  dialog.showModal();
+}
+
+function notice(title, text) {
+  $('#doneTitle').textContent = title;
+  $('#doneBody').replaceChildren(h('p', { textContent: text }));
+  $('#done').showModal();
 }
 
 // 台北時間的日期相減，0 代表今天截止
@@ -147,6 +170,9 @@ const payTable = (settings) => h('div', { className: 'scroll' }, h('table', {},
 // 付款方式列成表格，備註放在表格下方
 const payment = (settings) => h('section', { className: 'pay' },
   h('h2', { textContent: '付款方式' }), payTable(settings),
+  h('div', { className: 'after' },
+    btn('我已付款', () => ask($('#payDlg')), { className: 'primary' }),
+    btn('寄我的報名狀態', () => ask($('#statusDlg')))),
   settings.filter((s) => s.key === '備註').map((s) => h('p', { className: 'mute', textContent: `備註：${s.value}` })));
 
 // 報名時先收最高價（第一級）
@@ -157,7 +183,7 @@ function showDone(mail) {
   $('#doneTitle').textContent = `${course.name} 報名成功`;
   $('#doneBody').replaceChildren(
     h('div', { className: 'price' }, h('span', { textContent: '應付' }), h('strong', { textContent: upfront(course) })),
-    h('p', { textContent: `請在 ${course.deadline.slice(5).replace('-', '/')} 前完成付款，逾期由幹部刪除報名。人數達到優惠級距會退差額。` }),
+    h('p', { textContent: `請在 ${course.deadline.slice(5).replace('-', '/')} 前完成付款，逾期由幹部刪除報名。付款後請按頁面上的「我已付款」回報。人數達到優惠級距會退差額。` }),
     payTable(data.settings),
     h('p', { className: 'mute', textContent: `確認信會寄到 ${mail}，沒收到請看垃圾郵件匣。` }));
   $('#done').showModal();
@@ -211,7 +237,7 @@ async function render() {
 
 // 用不到的欄位藏起來並停用，停用的欄位不會送出
 function syncFields() {
-  const { unit, pay_method: pay } = form.elements;
+  const { unit } = form.elements;
   const show = (id, on) => {
     const field = $(id);
     field.hidden = !on;
@@ -219,7 +245,6 @@ function syncFields() {
   };
   show('#otherField', unit.value === '其他');
   show('#empField', unit.value !== '畢業生');
-  show('#bankField', pay.value === '銀行轉帳');
 }
 form.addEventListener('change', syncFields);
 form.addEventListener('reset', () => setTimeout(syncFields));
@@ -236,7 +261,14 @@ function submit(target, dialog, action, after) {
     finally { button.disabled = false; }
   };
 }
-submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }), ({ email }) => showDone(email));
+submit(form, dlg, ({ unit_other: other, ...values }) => api.signup({ ...values, unit: other || values.unit, course_id: courseId }), (values) => {
+  localStorage.setItem('profile', JSON.stringify(Object.fromEntries(PROFILE.map((k) => [k, values[k] ?? '']))));
+  showDone(values.email);
+});
+submit($('#payForm'), $('#payDlg'), ({ email, paid_date, tail }) => api.rpc('report_payment', { mail: email, paid_date, tail }),
+  () => notice('已收到付款回報', '幹部核對後會標記已繳費。'));
+submit($('#statusForm'), $('#statusDlg'), ({ email }) => api.rpc('send_status', { mail: email }),
+  () => notice('已送出', '如果這個 Email 有報名，幾分鐘內會收到信；沒收到請看垃圾郵件匣。'));
 $('#wishForm').onsubmit = async (e) => {
   e.preventDefault();
   const target = e.currentTarget;

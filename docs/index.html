@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <title>樂研社社課報名</title>
 <meta property="og:title" content="樂研社社課報名">
 <meta property="og:description" content="吉他、貝斯、歌唱、吼腔、宅錄、Beatbox，挑一班報名。">
@@ -45,11 +45,10 @@
     <label>Email<input name="email" type="email" required></label>
     <label>單位<select name="unit" required><option value="">請選擇</option><option>UPD</option><option>USD</option><option>OD</option><option>ABD</option><option>FSD</option><option>HR</option><option>CEOO</option><option>畢業生</option><option>其他</option></select></label>
     <label id="otherField" hidden>單位名稱<input name="unit_other" required maxlength="30" disabled></label>
-    <label id="empField">工號<input name="emp_no" placeholder="NY0000"></label>
-    <label>中文姓名<input name="name_zh"></label>
+    <label id="empField">工號<input name="emp_no" placeholder="NY0000" required></label>
+    <label>中文姓名<input name="name_zh" required></label>
     <label>英文姓名<input name="name_en" required></label>
     <label>繳費方式<select name="pay_method"><option>銀行轉帳</option><option>LINE Pay</option><option>現金</option></select></label>
-    <label id="bankField">銀行尾號<input name="bank_tail" inputmode="numeric" pattern="[0-9]{0,6}" placeholder="匯款帳號末幾碼"></label>
     <p class="hint" id="payHint"></p>
     <p class="hint">公開名單只顯示單位和英文姓名，其他欄位只有幹部看得到。</p>
     <p class="error" id="formError"></p>
@@ -65,12 +64,32 @@
     <menu><button type="button" data-close>關閉</button><button class="primary">取消這筆報名</button></menu>
   </form>
 </dialog>
+<dialog id="payDlg">
+  <form id="payForm">
+    <h2>回報已付款</h2>
+    <label>報名時填的 Email<input name="email" type="email" required></label>
+    <label>付款日期<input name="paid_date" type="date" required></label>
+    <label>轉帳帳號末五碼<input name="tail" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"></label>
+    <p class="hint">銀行轉帳必填末五碼。一次回報這個 Email 所有未繳費的班。</p>
+    <p class="error"></p>
+    <menu><button type="button" data-close>關閉</button><button class="primary">送出回報</button></menu>
+  </form>
+</dialog>
+<dialog id="statusDlg">
+  <form id="statusForm">
+    <h2>寄我的報名狀態</h2>
+    <label>報名時填的 Email<input name="email" type="email" required></label>
+    <p class="hint">班別和繳費狀態會寄到這個信箱。</p>
+    <p class="error"></p>
+    <menu><button type="button" data-close>關閉</button><button class="primary">寄給我</button></menu>
+  </form>
+</dialog>
 <dialog id="done">
   <h2 id="doneTitle"></h2>
   <div id="doneBody"></div>
   <menu><button type="button" class="primary" data-close>知道了</button></menu>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>
