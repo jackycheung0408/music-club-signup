@@ -46,30 +46,73 @@ function overview(courses) {
     })));
 }
 
-function row(course, data) {
+// 單一班別的人數、狀態、上課資訊和按鈕
+function parts(course) {
   const regs = data.regs.filter((r) => r.course_id === course.id);
   const n = regs.length, max = course.max_people;
   const full = n >= max, closed = !course.is_open || today > course.deadline;
   const status = closed ? '已截止' : full ? '額滿' : n >= course.min_people ? '確定開班' : `差 ${course.min_people - n} 人開班`;
+  return {
+    n,
+    badge: h('span', { className: !closed && n >= course.min_people ? 'status go' : 'status', textContent: `${status} · ${n} / ${max} 人` }),
+    bar: bar(course, n),
+    info: h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['截止', course.deadline.slice(5).replace('-', '/') + (closed ? '' : `（${countdown(daysLeft(course.deadline))}）`)]]
+      .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
+    names: n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
+    actions: (label) => h('div', { className: 'actions' },
+      btn(closed ? '已截止' : full ? '額滿了' : label, () => open(dlg, course, '報名'), { className: 'primary', disabled: full || closed }),
+      n > 0 && btn('取消報名', () => open(cancelDlg, course, '取消報名'), { className: 'link' })),
+  };
+}
+
+function teacher(course) {
   const bio = data.teachers.find((t) => t.name === course.teacher)?.bio;
   // 老師欄位格式是「樂團或稱號 - 名字」
   const [group, nick] = course.teacher.includes(' - ') ? course.teacher.split(' - ') : ['', course.teacher];
+  return h('section', { className: 'teacher' },
+    PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
+    h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
+      h('p', { textContent: bio ?? '' })));
+}
+
+// 「吼腔班 A 班」這類名稱併成一張卡，各班在卡片裡分開報名
+const SLOT = /^(.+班) ([A-Z] 班)$/;
+function cards(courses) {
+  const groups = Map.groupBy ? Map.groupBy(courses, key) : courses.reduce((m, c) => m.set(key(c), [...(m.get(key(c)) ?? []), c]), new Map());
+  return [...groups].map(([name, list]) => (list.length > 1 ? groupCard(name, list) : card(list[0])));
+}
+function key(course) {
+  return course.name.match(SLOT)?.[1] ?? course.name;
+}
+
+function card(course) {
+  const p = parts(course);
   return h('article', { className: 'course', id: `c${course.id}` },
-    h('div', { className: 'head' }, h('h3', { textContent: course.name }),
-      h('span', { className: !closed && n >= course.min_people ? 'status go' : 'status', textContent: `${status} · ${n} / ${max} 人` })),
-    bar(course, n),
+    h('div', { className: 'head' }, h('h3', { textContent: course.name }), p.badge),
+    p.bar,
     h('p', { className: 'desc', textContent: course.description }),
-    h('section', { className: 'teacher' },
-      PHOTOS[nick] && h('img', { src: `teachers/${PHOTOS[nick]}.jpg?v=2`, alt: `${nick} 老師`, loading: 'lazy' }),
-      h('div', {}, h('strong', { textContent: nick }), h('span', { className: 'mute', textContent: group }),
-        h('p', { textContent: bio ?? '' }))),
-    price(course, n),
-    h('dl', {}, [['日期', course.dates], ['時間', course.class_time], ['地點', course.location], ['截止', course.deadline.slice(5).replace('-', '/') + (closed ? '' : `（${countdown(daysLeft(course.deadline))}）`)]]
-      .flatMap(([k, v]) => [h('dt', { textContent: k }), h('dd', { textContent: v })])),
-    n > 0 && h('p', { className: 'mute', textContent: `已報名：${regs.map((r) => `${r.name_en}（${r.unit}）`).join('、')}` }),
-    h('div', { className: 'actions' },
-      btn(closed ? '已截止' : full ? '額滿了' : '我要報名', () => open(dlg, course, '報名'), { className: 'primary', disabled: full || closed }),
-      n > 0 && btn('取消報名', () => open(cancelDlg, course, '取消報名'), { className: 'link' })),
+    teacher(course),
+    price(course, p.n),
+    p.info,
+    p.names,
+    p.actions('我要報名'),
+  );
+}
+
+function groupCard(name, list) {
+  const [first] = list;
+  const samePrice = list.every((c) => c.price === first.price && c.dates.split('、').length === first.dates.split('、').length);
+  return h('article', { className: 'course group' },
+    h('div', { className: 'head' }, h('h3', { textContent: name }), h('span', { className: 'status', textContent: `${list.length} 班擇一報名` })),
+    h('p', { className: 'desc', textContent: first.description }),
+    teacher(first),
+    samePrice && price(first, 0),
+    h('div', { className: 'slots' }, list.map((c) => {
+      const p = parts(c), slot = c.name.match(SLOT)[2];
+      return h('section', { className: 'slot', id: `c${c.id}` },
+        h('div', { className: 'head' }, h('h4', { textContent: slot }), p.badge),
+        p.bar, !samePrice && price(c, p.n), p.info, p.names, p.actions(`報名 ${slot}`));
+    })),
   );
 }
 
@@ -153,13 +196,16 @@ function wishes() {
 
 async function render() {
   data = await api.load();
+  // 依目前每人費用由高到低；同價維持原順序
+  const cost = (c) => Number(currentTier(c.price, data.regs.filter((r) => r.course_id === c.id).length)?.amount.replace(/,/g, '') ?? 0);
+  data.courses = [...data.courses].sort((x, y) => cost(y) - cost(x));
   summary();
   wishes();
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
     data.courses.length > 0 ? overview(data.courses.filter((c) => c.quarter === quarters[0])) : '',
     data.settings.length > 0 ? payment(data.settings) : '',
-    ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, data.courses.filter((c) => c.quarter === q).map((c) => row(c, data)))]),
+    ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, cards(data.courses.filter((c) => c.quarter === q)))]),
   );
 }
 
