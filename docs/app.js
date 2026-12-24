@@ -12,7 +12,7 @@ const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }
 function open(dialog, course, title) {
   courseId = course.id;
   if (dialog === dlg) fill();
-  if (dialog === dlg) $('#payHint').textContent = `報名後請先付 ${upfront(course)}，降價會退差額。確認信寄到上面的 Email。`;
+  if (dialog === dlg) $('#payHint').textContent = `報名後請先付 ${upfront(course)}，降價會退差額，沒開班全額退費。確認信寄到上面的 Email。`;
   dialog.querySelector('h2').textContent = `${title} ${course.name}`;
   dialog.querySelector('.error').textContent = '';
   dialog.showModal();
@@ -183,7 +183,7 @@ function showDone(mail) {
   $('#doneTitle').textContent = `${course.name} 報名成功`;
   $('#doneBody').replaceChildren(
     h('div', { className: 'price' }, h('span', { textContent: '應付' }), h('strong', { textContent: upfront(course) })),
-    h('p', { textContent: `請在 ${course.deadline.slice(5).replace('-', '/')} 前完成付款，逾期由幹部刪除報名。付款後請按頁面上的「我已付款」回報。人數達到優惠級距會退差額。` }),
+    h('p', { textContent: `請在 ${course.deadline.slice(5).replace('-', '/')} 前完成付款，逾期由幹部刪除報名。付款後請按頁面下方的「我已付款」回報。人數達到優惠級距會退差額，沒開班全額退費。` }),
     payTable(data.settings),
     h('p', { className: 'mute', textContent: `確認信會寄到 ${mail}，沒收到請看垃圾郵件匣。` }));
   $('#done').showModal();
@@ -230,8 +230,8 @@ async function render() {
   const quarters = [...new Set(data.courses.map((c) => c.quarter))].sort().reverse();
   app.replaceChildren(
     data.courses.length > 0 ? overview(data.courses.filter((c) => c.quarter === quarters[0])) : '',
-    data.settings.length > 0 ? payment(data.settings) : '',
     ...quarters.flatMap((q) => [h('h2', { textContent: `${q} 社課` }), h('div', { className: 'grid' }, cards(data.courses.filter((c) => c.quarter === q)))]),
+    data.settings.length > 0 ? payment(data.settings) : '',
   );
 }
 
