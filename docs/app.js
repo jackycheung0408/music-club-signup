@@ -78,8 +78,12 @@ function price(course, n) {
   const now = currentTier(course.price, n);
   if (!now) return h('p', { textContent: course.price });
   const cheaper = tiers(course.price).filter((t) => t.people > n && t.people > now.people);
+  // 日期未定的班，一季一樣是 3 堂
+  const lessons = /\d/.test(course.dates) ? course.dates.split('、').length : 3;
+  const each = Math.round(Number(now.amount.replace(/,/g, '')) / lessons).toLocaleString('en-US');
   return h('div', { className: 'price' },
     h('span', { textContent: '每人' }), h('strong', { textContent: `NT$${now.amount}` }),
+    h('span', { textContent: `${lessons} 堂，平均每堂 NT$${each}` }),
     cheaper.length > 0 && h('span', { className: 'mute', textContent: cheaper.map((t) => `滿 ${t.people} 人降為 NT$${t.amount}`).join('，') }));
 }
 
